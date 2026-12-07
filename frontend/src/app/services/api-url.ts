@@ -1,2 +1,1 @@
-// Address of the Flask backend. Change it here if your backend runs elsewhere.
-export const API_BASE_URL = 'http://localhost:5000';
+export const API_BASE_URL = 'https://employee-management-system-dire.onrender.com';
