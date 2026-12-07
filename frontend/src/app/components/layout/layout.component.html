@@ -1,0 +1,59 @@
+<aside class="sidebar" [class.open]="sidebarOpen()">
+  <div class="sidebar-brand">Employee Management</div>
+  <nav class="nav flex-column">
+    <a
+      class="nav-link"
+      routerLink="/dashboard"
+      routerLinkActive="active"
+      (click)="closeSidebar()"
+    >
+      Dashboard
+    </a>
+    <a
+      class="nav-link"
+      routerLink="/employees"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      (click)="closeSidebar()"
+    >
+      Employees
+    </a>
+    <a
+      class="nav-link"
+      routerLink="/employees/add"
+      routerLinkActive="active"
+      (click)="closeSidebar()"
+    >
+      Add Employee
+    </a>
+  </nav>
+</aside>
+
+@if (sidebarOpen()) {
+  <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
+}
+
+<div class="content-area">
+  <header class="top-bar">
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-sm menu-button"
+      aria-label="Open menu"
+      (click)="toggleSidebar()"
+    >
+      Menu
+    </button>
+    <span class="top-bar-title d-none d-md-inline">Employee Management System</span>
+    <div class="top-bar-user">
+      <span class="text-muted small d-none d-sm-inline">Signed in as</span>
+      <strong>{{ authService.username() }}</strong>
+      <button type="button" class="btn btn-outline-danger btn-sm" (click)="authService.logout()">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <router-outlet />
+  </main>
+</div>

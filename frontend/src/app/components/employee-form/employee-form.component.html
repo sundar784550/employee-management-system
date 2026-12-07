@@ -1,0 +1,154 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="page-title">{{ isEditMode ? 'Edit Employee' : 'Add Employee' }}</h1>
+  <a routerLink="/employees" class="btn btn-outline-secondary">Back to list</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    @if (loading()) {
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-muted mt-2 mb-0">Loading employee...</p>
+      </div>
+    } @else {
+      <form [formGroup]="employeeForm" (ngSubmit)="submit()" novalidate>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label for="employee_name" class="form-label">Employee Name</label>
+            <input
+              id="employee_name"
+              type="text"
+              class="form-control"
+              formControlName="employee_name"
+              [class.is-invalid]="isInvalid('employee_name')"
+            />
+            @if (hasError('employee_name', 'required')) {
+              <div class="invalid-feedback">Employee name is required</div>
+            }
+            @if (hasError('employee_name', 'maxlength')) {
+              <div class="invalid-feedback">Employee name must be 100 characters or less</div>
+            }
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="email" class="form-label">Email ID</label>
+            <input
+              id="email"
+              type="email"
+              class="form-control"
+              formControlName="email"
+              [class.is-invalid]="isInvalid('email')"
+            />
+            @if (hasError('email', 'required')) {
+              <div class="invalid-feedback">Email is required</div>
+            }
+            @if (hasError('email', 'pattern') || hasError('email', 'maxlength')) {
+              <div class="invalid-feedback">Enter a valid email address</div>
+            }
+            @if (hasError('email', 'duplicate')) {
+              <div class="invalid-feedback">Email already exists</div>
+            }
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="mobile_number" class="form-label">Mobile Number</label>
+            <input
+              id="mobile_number"
+              type="text"
+              inputmode="numeric"
+              maxlength="10"
+              class="form-control"
+              formControlName="mobile_number"
+              [class.is-invalid]="isInvalid('mobile_number')"
+            />
+            @if (hasError('mobile_number', 'required')) {
+              <div class="invalid-feedback">Mobile number is required</div>
+            }
+            @if (hasError('mobile_number', 'pattern')) {
+              <div class="invalid-feedback">Mobile number must contain exactly 10 digits</div>
+            }
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="department" class="form-label">Department</label>
+            <select
+              id="department"
+              class="form-select"
+              formControlName="department"
+              [class.is-invalid]="isInvalid('department')"
+            >
+              <option value="">Select a department</option>
+              @for (department of departments; track department) {
+                <option [value]="department">{{ department }}</option>
+              }
+            </select>
+            @if (hasError('department', 'required')) {
+              <div class="invalid-feedback">Please select a department</div>
+            }
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="designation" class="form-label">Designation</label>
+            <input
+              id="designation"
+              type="text"
+              class="form-control"
+              formControlName="designation"
+              [class.is-invalid]="isInvalid('designation')"
+            />
+            @if (hasError('designation', 'required')) {
+              <div class="invalid-feedback">Designation is required</div>
+            }
+            @if (hasError('designation', 'maxlength')) {
+              <div class="invalid-feedback">Designation must be 100 characters or less</div>
+            }
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="date_of_joining" class="form-label">Date of Joining</label>
+            <input
+              id="date_of_joining"
+              type="date"
+              class="form-control"
+              formControlName="date_of_joining"
+              [max]="today"
+              [class.is-invalid]="isInvalid('date_of_joining')"
+            />
+            @if (hasError('date_of_joining', 'required')) {
+              <div class="invalid-feedback">Date of joining is required</div>
+            }
+            @if (hasError('date_of_joining', 'futureDate')) {
+              <div class="invalid-feedback">Date of joining cannot be in the future</div>
+            }
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="status" class="form-label">Status</label>
+            <select
+              id="status"
+              class="form-select"
+              formControlName="status"
+              [class.is-invalid]="isInvalid('status')"
+            >
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+            @if (hasError('status', 'required') || hasError('status', 'pattern')) {
+              <div class="invalid-feedback">Status must be Active or Inactive</div>
+            }
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            {{ isEditMode ? 'Update Employee' : 'Save Employee' }}
+          </button>
+          <a routerLink="/employees" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    }
+  </div>
+</div>

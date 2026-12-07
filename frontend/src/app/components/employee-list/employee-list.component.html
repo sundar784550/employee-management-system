@@ -1,0 +1,167 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="page-title">Employees</h1>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-outline-secondary" (click)="exportCsv()">Export CSV</button>
+    <a routerLink="/employees/add" class="btn btn-primary">+ Add Employee</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <input
+      type="search"
+      class="form-control mb-3"
+      placeholder="Search by employee name or department..."
+      aria-label="Search employees"
+      [formControl]="searchControl"
+    />
+
+    @if (loading()) {
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-muted mt-2 mb-0">Loading employees...</p>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="alert alert-danger d-flex justify-content-between align-items-center mb-0" role="alert">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadEmployees()">
+          Retry
+        </button>
+      </div>
+    } @else if (employees().length === 0) {
+      <div class="text-center py-5">
+        <h2 class="h5">No employees found</h2>
+        @if (searchControl.value) {
+          <p class="text-muted">Nothing matches "{{ searchControl.value }}". Try a different search.</p>
+        } @else {
+          <p class="text-muted">Add your first employee to get started.</p>
+          <a routerLink="/employees/add" class="btn btn-primary">+ Add Employee</a>
+        }
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0 employee-table">
+          <thead class="table-light">
+            <tr>
+              <th role="button" (click)="changeSort('id')">Employee ID {{ sortArrow('id') }}</th>
+              <th role="button" (click)="changeSort('employee_name')">
+                Employee Name {{ sortArrow('employee_name') }}
+              </th>
+              <th role="button" (click)="changeSort('email')">Email ID {{ sortArrow('email') }}</th>
+              <th>Mobile Number</th>
+              <th role="button" (click)="changeSort('department')">
+                Department {{ sortArrow('department') }}
+              </th>
+              <th role="button" (click)="changeSort('designation')">
+                Designation {{ sortArrow('designation') }}
+              </th>
+              <th role="button" (click)="changeSort('date_of_joining')">
+                Date of Joining {{ sortArrow('date_of_joining') }}
+              </th>
+              <th role="button" (click)="changeSort('status')">Status {{ sortArrow('status') }}</th>
+              <th class="text-nowrap">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (employee of employees(); track employee.id) {
+              <tr>
+                <td>{{ employee.id }}</td>
+                <td>{{ employee.employee_name }}</td>
+                <td>{{ employee.email }}</td>
+                <td>{{ employee.mobile_number }}</td>
+                <td>{{ employee.department }}</td>
+                <td>{{ employee.designation }}</td>
+                <td class="text-nowrap">{{ employee.date_of_joining | date: 'dd MMM yyyy' }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.text-bg-success]="employee.status === 'Active'"
+                    [class.text-bg-secondary]="employee.status === 'Inactive'"
+                  >
+                    {{ employee.status }}
+                  </span>
+                </td>
+                <td class="text-nowrap">
+                  <a
+                    [routerLink]="['/employees', employee.id]"
+                    class="btn btn-sm btn-outline-primary me-1"
+                  >
+                    View
+                  </a>
+                  <a
+                    [routerLink]="['/employees/edit', employee.id]"
+                    class="btn btn-sm btn-outline-secondary me-1"
+                  >
+                    Edit
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="askToDelete(employee)"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+        <span class="text-muted small">
+          Showing {{ firstShown() }}–{{ lastShown() }} of {{ total() }} employees
+        </span>
+        <nav aria-label="Employee pages">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="page() === 1">
+              <button type="button" class="page-link" (click)="goToPage(page() - 1)">Previous</button>
+            </li>
+            @for (number of pageNumbers(); track number) {
+              <li class="page-item" [class.active]="number === page()">
+                <button type="button" class="page-link" (click)="goToPage(number)">{{ number }}</button>
+              </li>
+            }
+            <li class="page-item" [class.disabled]="page() === totalPages()">
+              <button type="button" class="page-link" (click)="goToPage(page() + 1)">Next</button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    }
+  </div>
+</div>
+
+@if (employeeToDelete(); as employee) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5">Delete employee</h2>
+          <button type="button" class="btn-close" aria-label="Close" (click)="cancelDelete()"></button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to delete <strong>{{ employee.employee_name }}</strong>
+          (ID {{ employee.id }})? This cannot be undone.
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            [disabled]="deleting()"
+            (click)="cancelDelete()"
+          >
+            Cancel
+          </button>
+          <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="confirmDelete()">
+            @if (deleting()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

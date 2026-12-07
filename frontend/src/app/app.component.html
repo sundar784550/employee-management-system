@@ -1,0 +1,18 @@
+@if (notificationService.notification(); as notification) {
+  <div
+    class="notification alert alert-dismissible shadow-sm"
+    [class.alert-success]="notification.type === 'success'"
+    [class.alert-danger]="notification.type === 'error'"
+    role="alert"
+  >
+    {{ notification.text }}
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="notificationService.clear()"
+    ></button>
+  </div>
+}
+
+<router-outlet />

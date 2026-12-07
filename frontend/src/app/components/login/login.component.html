@@ -1,0 +1,49 @@
+<div class="container d-flex align-items-center justify-content-center min-vh-100 py-4">
+  <div class="card w-100" style="max-width: 400px">
+    <div class="card-body p-4">
+      <h1 class="h4 text-center mb-1">Employee Management</h1>
+      <p class="text-center text-muted mb-4">Sign in to continue</p>
+
+      @if (errorMessage()) {
+        <div class="alert alert-danger py-2" role="alert">{{ errorMessage() }}</div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+        <div class="mb-3">
+          <label for="username" class="form-label">Username</label>
+          <input
+            id="username"
+            type="text"
+            class="form-control"
+            formControlName="username"
+            autocomplete="username"
+            [class.is-invalid]="loginForm.controls.username.touched && loginForm.controls.username.invalid"
+          />
+          <div class="invalid-feedback">Username is required</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input
+            id="password"
+            type="password"
+            class="form-control"
+            formControlName="password"
+            autocomplete="current-password"
+            [class.is-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+          />
+          <div class="invalid-feedback">Password is required</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" [disabled]="loading()">
+          @if (loading()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          Login
+        </button>
+      </form>
+
+      <p class="text-muted small text-center mt-3 mb-0">Demo login: admin / admin123</p>
+    </div>
+  </div>
+</div>

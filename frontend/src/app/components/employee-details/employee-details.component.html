@@ -1,0 +1,56 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="page-title">Employee Details</h1>
+  <div class="d-flex gap-2">
+    <a routerLink="/employees" class="btn btn-outline-secondary">Back to list</a>
+    @if (employee(); as employee) {
+      <a [routerLink]="['/employees/edit', employee.id]" class="btn btn-primary">Edit</a>
+    }
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    @if (loading()) {
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-muted mt-2 mb-0">Loading employee...</p>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="alert alert-danger mb-0" role="alert">{{ errorMessage() }}</div>
+    } @else if (employee(); as employee) {
+      <dl class="row mb-0">
+        <dt class="col-sm-4 col-md-3">Employee ID</dt>
+        <dd class="col-sm-8 col-md-9">{{ employee.id }}</dd>
+
+        <dt class="col-sm-4 col-md-3">Employee Name</dt>
+        <dd class="col-sm-8 col-md-9">{{ employee.employee_name }}</dd>
+
+        <dt class="col-sm-4 col-md-3">Email ID</dt>
+        <dd class="col-sm-8 col-md-9">{{ employee.email }}</dd>
+
+        <dt class="col-sm-4 col-md-3">Mobile Number</dt>
+        <dd class="col-sm-8 col-md-9">{{ employee.mobile_number }}</dd>
+
+        <dt class="col-sm-4 col-md-3">Department</dt>
+        <dd class="col-sm-8 col-md-9">{{ employee.department }}</dd>
+
+        <dt class="col-sm-4 col-md-3">Designation</dt>
+        <dd class="col-sm-8 col-md-9">{{ employee.designation }}</dd>
+
+        <dt class="col-sm-4 col-md-3">Date of Joining</dt>
+        <dd class="col-sm-8 col-md-9">{{ employee.date_of_joining | date: 'dd MMMM yyyy' }}</dd>
+
+        <dt class="col-sm-4 col-md-3">Status</dt>
+        <dd class="col-sm-8 col-md-9 mb-0">
+          <span
+            class="badge"
+            [class.text-bg-success]="employee.status === 'Active'"
+            [class.text-bg-secondary]="employee.status === 'Inactive'"
+          >
+            {{ employee.status }}
+          </span>
+        </dd>
+      </dl>
+    }
+  </div>
+</div>

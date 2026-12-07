@@ -1,0 +1,68 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="page-title">Dashboard</h1>
+  <a routerLink="/employees/add" class="btn btn-primary">+ Add Employee</a>
+</div>
+
+@if (loading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="text-muted mt-2 mb-0">Loading dashboard...</p>
+  </div>
+} @else if (errorMessage()) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+    <span>{{ errorMessage() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadStats()">Retry</button>
+  </div>
+} @else if (stats(); as stats) {
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="card h-100 border-start border-4 border-primary">
+        <div class="card-body">
+          <div class="text-muted">Total Employees</div>
+          <div class="display-6 fw-semibold">{{ stats.total }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card h-100 border-start border-4 border-success">
+        <div class="card-body">
+          <div class="text-muted">Active Employees</div>
+          <div class="display-6 fw-semibold">{{ stats.active }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card h-100 border-start border-4 border-secondary">
+        <div class="card-body">
+          <div class="text-muted">Inactive Employees</div>
+          <div class="display-6 fw-semibold">{{ stats.inactive }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header bg-white fw-semibold">Employees by Department</div>
+    <div class="card-body">
+      @if (stats.departments.length === 0) {
+        <p class="text-muted mb-0">No employees yet.</p>
+      } @else {
+        @for (item of stats.departments; track item.department) {
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span>{{ item.department }}</span>
+              <span class="text-muted">{{ item.count }}</span>
+            </div>
+            <div class="progress" style="height: 8px">
+              <div
+                class="progress-bar"
+                role="progressbar"
+                [style.width.%]="percentage(item.count, stats.total)"
+              ></div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+}
