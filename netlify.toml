@@ -1,0 +1,15 @@
+[build]
+  functions = "functions"
+  # The Angular app lives in the frontend/ folder
+  base = "frontend"
+  # Install dependencies first so the Angular CLI (ng) is available
+  command = "npm install && npm run build"
+  # Angular's application builder writes the site (with index.html) here
+  publish = "dist/frontend/browser"
+
+# Single-page app fallback: let Angular's router handle deep links like
+# /dashboard or /employees/5 instead of Netlify returning "Page not found".
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
