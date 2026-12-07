@@ -8,7 +8,12 @@ from app.routes.auth_routes import auth_bp
 from app.routes.employee_routes import employee_bp
 from app.utils.responses import error_response
 
-CORS_OPTIONS = {"origins": [FRONTEND_URL], "expose_headers": ["Content-Disposition"]}
+CORS_OPTIONS = {
+     "origins": [
+                    FRONTEND_URL,
+                    "https://agent-6b19375be15872a--stupendous-tulumba-cad02c.netlify.app"
+                ], 
+                "expose_headers": ["Content-Disposition"]}
 
 def create_app():
     app = Flask(__name__)

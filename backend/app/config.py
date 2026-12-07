@@ -22,7 +22,7 @@ SECRET_KEY = os.getenv(
 
 FRONTEND_URL = os.getenv(
     "FRONTEND_URL",
-    "http://localhost:4200"
+    "https://stupendous-tulumba-cad02c.netlify.app"
 )
 
 DEBUG = os.getenv(
